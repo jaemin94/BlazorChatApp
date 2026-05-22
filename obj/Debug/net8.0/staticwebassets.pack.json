@@ -1,0 +1,57 @@
+{
+  "Files": [
+    {
+      "Id": "C:\\Users\\LEEJAEMIN\\Desktop\\개발관련\\BlazorChatApp\\obj\\Debug\\net8.0\\scopedcss\\projectbundle\\BlazorChatApp.bundle.scp.css",
+      "PackagePath": "staticwebassets\\BlazorChatApp.bundle.scp.css"
+    },
+    {
+      "Id": "C:\\Users\\LEEJAEMIN\\Desktop\\개발관련\\BlazorChatApp\\wwwroot\\app.css",
+      "PackagePath": "staticwebassets\\app.css"
+    },
+    {
+      "Id": "C:\\Users\\LEEJAEMIN\\Desktop\\개발관련\\BlazorChatApp\\wwwroot\\app.js",
+      "PackagePath": "staticwebassets\\app.js"
+    },
+    {
+      "Id": "C:\\Users\\LEEJAEMIN\\Desktop\\개발관련\\BlazorChatApp\\wwwroot\\bootstrap\\bootstrap.min.css",
+      "PackagePath": "staticwebassets\\bootstrap\\bootstrap.min.css"
+    },
+    {
+      "Id": "C:\\Users\\LEEJAEMIN\\Desktop\\개발관련\\BlazorChatApp\\wwwroot\\bootstrap\\bootstrap.min.css.map",
+      "PackagePath": "staticwebassets\\bootstrap\\bootstrap.min.css.map"
+    },
+    {
+      "Id": "C:\\Users\\LEEJAEMIN\\Desktop\\개발관련\\BlazorChatApp\\wwwroot\\favicon.png",
+      "PackagePath": "staticwebassets\\favicon.png"
+    },
+    {
+      "Id": "C:\\Users\\LEEJAEMIN\\Desktop\\개발관련\\BlazorChatApp\\wwwroot\\profiles\\50688f1d-f845-4f66-8584-3aec9db1f461.jpg",
+      "PackagePath": "staticwebassets\\profiles\\50688f1d-f845-4f66-8584-3aec9db1f461.jpg"
+    },
+    {
+      "Id": "C:\\Users\\LEEJAEMIN\\Desktop\\개발관련\\BlazorChatApp\\wwwroot\\uploads\\0b5e6cba-fc93-4942-bf64-3ce2d3535793.jpg",
+      "PackagePath": "staticwebassets\\uploads\\0b5e6cba-fc93-4942-bf64-3ce2d3535793.jpg"
+    },
+    {
+      "Id": "C:\\Users\\LEEJAEMIN\\Desktop\\개발관련\\BlazorChatApp\\wwwroot\\uploads\\a34fe98c-9241-4b21-a63a-196a7a370ee5.pdf",
+      "PackagePath": "staticwebassets\\uploads\\a34fe98c-9241-4b21-a63a-196a7a370ee5.pdf"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.BlazorChatApp.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.build.BlazorChatApp.props",
+      "PackagePath": "build\\BlazorChatApp.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildMultiTargeting.BlazorChatApp.props",
+      "PackagePath": "buildMultiTargeting\\BlazorChatApp.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildTransitive.BlazorChatApp.props",
+      "PackagePath": "buildTransitive\\BlazorChatApp.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

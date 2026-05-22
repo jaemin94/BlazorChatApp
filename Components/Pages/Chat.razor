@@ -1,0 +1,957 @@
+@page "/chat"
+@layout BlazorChatApp.Components.Layout.ChatLayout
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.SignalR.Client
+@using Microsoft.AspNetCore.Components.Forms
+@using BlazorChatApp.Models
+
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<div class="chat-page @(isDarkMode ? "dark-mode" : "")">
+    <div class="chat-container">
+
+        <div class="chat-sidebar">
+            <div class="sidebar-top">
+                <h3>채팅방</h3>
+
+                <button class="dark-toggle" @onclick="ToggleDarkMode">
+                    @(isDarkMode ? "라이트 모드" : "다크 모드")
+                </button>
+
+                @if (!string.IsNullOrWhiteSpace(userName))
+                {
+                    <div class="sidebar-profile-card">
+                        <div class="mini-profile">
+                            @if (!string.IsNullOrWhiteSpace(profileImageUrl))
+                            {
+                                <img src="@profileImageUrl" />
+                            }
+                            else
+                            {
+                                <span>@GetInitial(userName)</span>
+                            }
+                        </div>
+
+                        <div class="sidebar-profile-text">
+                            <strong>@userName</strong>
+                            <small>@(isJoined ? roomName : "입장 전")</small>
+                        </div>
+
+                        <button class="profile-dot-btn" @onclick="ToggleSidebarMenu">⋯</button>
+                    </div>
+
+                    @if (showSidebarMenu)
+                    {
+                        <div class="sidebar-dropdown profile-dropdown">
+                            <button type="button">방 설정</button>
+
+                            <label>
+                                프로필 설정
+                                <InputFile OnChange="UploadProfileImage" />
+                            </label>
+
+                            <button type="button" @onclick="ToggleDarkMode">
+                                @(isDarkMode ? "라이트 모드" : "다크모드")
+                            </button>
+
+                            @if (isJoined)
+                            {
+                                <button type="button" class="danger" @onclick="LeaveRoom">나가기</button>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+
+@if (!isJoined)
+{
+    <input @bind="roomName"
+           @bind:event="oninput"
+           placeholder="방 이름" />
+
+@if (!isNameFixed)
+{
+    <input @bind="userName"
+           @bind:event="oninput"
+           placeholder="닉네임" />
+}
+
+    <input @bind="roomPassword"
+           @bind:event="oninput"
+           type="password"
+           placeholder="방 비밀번호" />
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="error-message">@errorMessage</div>
+    }
+
+    <button @onclick="JoinRoom">입장 / 생성</button>
+}
+
+            <hr />
+
+            <h4>방 목록</h4>
+
+            <ul class="room-list">
+                @foreach (var room in rooms)
+                {
+                    <li class="@(room.RoomName == roomName ? "active-room" : "")"
+                        @onclick="async () => await SelectRoom(room.RoomName)">
+                        <span>🔒 @room.RoomName</span>
+                        <small>@room.LastMessageAt.ToString("MM/dd HH:mm")</small>
+                    </li>
+                }
+            </ul>
+
+            <hr />
+
+            <h4>접속자</h4>
+
+            <ul class="user-list">
+                @foreach (var user in users)
+                {
+                    <li class="user-status @user.Status">
+                        <div class="mini-profile">
+                            @if (!string.IsNullOrWhiteSpace(user.ProfileImageUrl))
+                            {
+                                <img src="@user.ProfileImageUrl" />
+                            }
+                            else
+                            {
+                                <span>@GetInitial(user.UserName)</span>
+                            }
+                        </div>
+                        <span class="status-dot"></span>
+                        <span>@user.UserName</span>
+                        <small>
+                            @(user.Status == "online" ? "온라인" :
+                              user.Status == "away" ? "자리비움" : "로그아웃")
+                        </small>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <div class="chat-main">
+            <div class="chat-header">
+                <div class="chat-header-left">
+                    <h3>@(isJoined ? roomName : "채팅방")</h3>
+                    <span>
+                        @(isJoined ? $"참여자 {users.Count}명" : "방을 선택하거나 새로 만드세요")
+                    </span>
+                </div>
+
+                @if (isJoined)
+                {
+                    <div class="chat-header-right">
+                        <button class="header-menu-btn" @onclick="ToggleHeaderMenu">⋮</button>
+
+                        @if (showHeaderMenu)
+                        {
+                            <div class="header-dropdown">
+                                <button type="button">방 설정</button>
+
+                                <label>
+                                    프로필 설정
+                                    <InputFile OnChange="UploadProfileImage" />
+                                </label>
+
+                                <button type="button" @onclick="ToggleDarkMode">
+                                    @(isDarkMode ? "라이트 모드" : "다크모드")
+                                </button>
+
+                                <button type="button" class="danger" @onclick="LeaveRoom">
+                                    나가기
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (searchResults.Count > 0)
+            {
+                <div class="search-panel">
+                    <strong>검색 결과</strong>
+                    @foreach (var result in searchResults)
+                    {
+                        <div class="search-item" @onclick="() => JumpToSearchResult(result.Id)">
+                            <span>@result.UserName</span>
+                            <p>@result.Message</p>
+                            <small>@result.CreatedAt.ToString("yyyy-MM-dd HH:mm")</small>
+                        </div>
+                    }
+                </div>
+            }
+
+            <div class="chat-box" id="chatBox" @onscroll="HandleScroll">
+                @if (isLoadingMore)
+                {
+                    <div class="loading-more">이전 메시지 불러오는 중...</div>
+                }
+
+                @foreach (var msg in messages)
+                {
+                    if (msg.IsSystem)
+                    {
+                        <div class="system-message">@msg.Message</div>
+                    }
+                    else
+                    {
+                        <div class="message @(msg.UserName == userName ? "mine" : "other")" id="msg-@msg.Id">
+                            <div class="message-user-row">
+                                @if (msg.UserName != userName)
+                                {
+                                    <div class="mini-profile bubble-profile">
+                                        @if (!string.IsNullOrWhiteSpace(GetUserProfileImage(msg.UserName)))
+                                        {
+                                            <img src="@GetUserProfileImage(msg.UserName)" />
+                                        }
+                                        else
+                                        {
+                                            <span>@GetInitial(msg.UserName)</span>
+                                        }
+                                    </div>
+                                }
+
+                                <div class="name">@msg.UserName</div>
+                            </div>
+
+                            <div class="bubble">
+                                @if (msg.ReplyToMessageId != null)
+                                {
+                                    var reply = messages.FirstOrDefault(x => x.Id == msg.ReplyToMessageId);
+
+                                    if (reply != null)
+                                    {
+                                        <div class="reply-box">
+                                            <strong>@reply.UserName</strong>
+                                            <span>@reply.Message</span>
+                                        </div>
+                                    }
+                                }
+
+                                @if (msg.IsDeleted)
+                                {
+                                    <span class="deleted-text">삭제된 메시지입니다.</span>
+                                }
+                                else if (msg.MessageType == "image")
+                                {
+                                    <img class="chat-image" src="@msg.FileUrl" />
+                                }
+                                else if (msg.MessageType == "file")
+                                {
+                                    <a class="chat-file" href="@msg.FileUrl" target="_blank" download>
+                                        📎 @msg.FileName
+                                    </a>
+                                }
+                                else
+                                {
+                                    @msg.Message
+                                }
+
+                                <div class="message-meta">
+                                    @if (msg.EditedAt != null)
+                                    {
+                                        <span>수정됨</span>
+                                    }
+
+                                    @if (msg.UserName == userName)
+                                    {
+                                        <span>읽음 @GetReadCount(msg.Id)</span>
+                                    }
+
+                                    <span>@msg.CreatedAt.ToString("HH:mm")</span>
+                                </div>
+
+                                @if (!msg.IsDeleted)
+                                {
+                                    <div class="message-actions">
+                                        <button @onclick="() => ReplyMessage(msg)">답장</button>
+
+                                        @if (msg.UserName == userName && msg.MessageType == "text")
+                                        {
+                                            <button @onclick="() => StartEdit(msg)">수정</button>
+                                        }
+
+                                        @if (msg.UserName == userName)
+                                        {
+                                            <button @onclick="() => DeleteMessage(msg)">삭제</button>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            @if (replyTarget != null)
+            {
+                <div class="reply-preview">
+                    <div>
+                        <strong>@replyTarget.UserName</strong>
+                        <span>@replyTarget.Message</span>
+                    </div>
+                    <button @onclick="CancelReply">×</button>
+                </div>
+            }
+
+            @if (showEmoji)
+            {
+                <div class="emoji-panel">
+                    @foreach (var emoji in emojis)
+                    {
+                        <button @onclick="() => AddEmoji(emoji)">@emoji</button>
+                    }
+                </div>
+            }
+
+            <div class="chat-input">
+                <button class="emoji-btn" @onclick="ToggleEmoji">😊</button>
+
+                <label class="file-upload-btn">
+                    +
+                    <InputFile OnChange="UploadFile" />
+                </label>
+
+                <input @bind="message"
+                       @bind:event="oninput"
+                       placeholder="메시지를 입력하세요"
+                       disabled="@(!isJoined)"
+                       @onkeydown="HandleKeyDown" />
+
+                <button @onclick="Send" disabled="@(!isJoined)">
+                    전송
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private HubConnection? hubConnection;
+    private DotNetObjectReference<Chat>? dotNetRef;
+
+    private string roomName = "";
+    private string userName = "";
+    private string roomPassword = "";
+    private string message = "";
+    private string errorMessage = "";
+    private string? profileImageUrl;
+    private string searchKeyword = "";
+
+    private bool isJoined = false;
+    private bool isNameFixed = false;
+    private bool isDarkMode = false;
+    private bool shouldScroll = false;
+    private bool isLoadingMore = false;
+    private bool hasMoreMessages = true;
+    private bool showEmoji = false;
+    private bool showSidebarMenu = false;
+    private bool showHeaderMenu = false;
+
+    private ChatMessageView? replyTarget;
+    private ChatMessageView? editingTarget;
+
+    private List<ChatMessageView> messages = new();
+    private List<UserStatusInfo> users = new();
+    private List<ChatRoomInfo> rooms = new();
+    private List<ChatMessageView> searchResults = new();
+
+    private Dictionary<int, int> readCounts = new();
+    private Dictionary<string, string?> profileCache = new();
+
+    private string[] emojis =
+    {
+        "😀", "😂", "😊", "😍", "😎", "😭", "😡", "👍",
+        "❤️", "🔥", "🎉", "🙏", "👌", "👏", "😴", "🤔"
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        hubConnection = new HubConnectionBuilder()
+            .WithUrl(Navigation.ToAbsoluteUri("/chathub"))
+            .WithAutomaticReconnect()
+            .Build();
+
+        hubConnection.On<List<ChatRoomInfo>>("UpdateRoomList", roomList =>
+        {
+            rooms = roomList;
+            InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<List<UserStatusInfo>>("UpdateUserList", userList =>
+        {
+            users = userList;
+
+            foreach (var user in userList)
+            {
+                profileCache[user.UserName] = user.ProfileImageUrl;
+            }
+
+            InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<UserProfile?>("ReceiveUserProfile", profile =>
+        {
+            if (profile != null)
+            {
+                profileImageUrl = profile.ProfileImageUrl;
+                profileCache[profile.UserName] = profile.ProfileImageUrl;
+            }
+
+            InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<List<ChatMessage>>("LoadMessages", async oldMessages =>
+        {
+            messages = oldMessages.Select(ConvertToView).ToList();
+            hasMoreMessages = oldMessages.Count >= 50;
+            shouldScroll = true;
+
+            if (hubConnection is not null)
+            {
+                await hubConnection.SendAsync("MarkRoomAsRead", roomName, userName);
+            }
+
+            await InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<List<ChatMessage>>("PrependMessages", async oldMessages =>
+        {
+            var oldScrollHeight = await JS.InvokeAsync<int>("getChatScrollHeight");
+            var newItems = oldMessages.Select(ConvertToView).ToList();
+
+            if (newItems.Count == 0)
+            {
+                hasMoreMessages = false;
+            }
+            else
+            {
+                messages.InsertRange(0, newItems);
+            }
+
+            isLoadingMore = false;
+            await InvokeAsync(StateHasChanged);
+
+            await JS.InvokeVoidAsync("restoreChatScrollPosition", oldScrollHeight);
+        });
+
+        hubConnection.On<ChatMessage>("ReceiveMessage", async chat =>
+        {
+            messages.Add(ConvertToView(chat));
+
+            if (chat.UserName != userName)
+            {
+                await JS.InvokeVoidAsync("showChatNotification", chat.UserName, chat.Message);
+            }
+
+            shouldScroll = true;
+
+            if (hubConnection is not null && isJoined)
+            {
+                await hubConnection.SendAsync("MarkRoomAsRead", roomName, userName);
+            }
+
+            await InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<string>("ReceiveSystemMessage", text =>
+        {
+            messages.Add(new ChatMessageView
+            {
+                UserName = "SYSTEM",
+                Message = text,
+                CreatedAt = DateTime.Now,
+                IsSystem = true
+            });
+
+            shouldScroll = true;
+            InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<string>("JoinFailed", error =>
+        {
+            errorMessage = error;
+            isJoined = false;
+            InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<string, string>("JoinSuccess", async (joinedRoom, joinedUser) =>
+        {
+            roomName = joinedRoom;
+            userName = joinedUser;
+            errorMessage = "";
+            isJoined = true;
+            searchResults.Clear();
+
+            await JS.InvokeVoidAsync("localStorage.setItem", $"roomPassword_{roomName}", roomPassword);
+
+            if (!isNameFixed)
+            {
+                await JS.InvokeVoidAsync("localStorage.setItem", "chatUserName", userName);
+                isNameFixed = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(profileImageUrl))
+            {
+                await hubConnection.SendAsync("SaveUserProfile", userName, profileImageUrl);
+            }
+
+            dotNetRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("startIdleWatcher", dotNetRef);
+            await JS.InvokeVoidAsync("requestChatNotificationPermission");
+            await hubConnection.SendAsync("GetRoomUsers", roomName);
+
+            await InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<int, string, DateTime?>("MessageEdited", (id, newText, editedAt) =>
+        {
+            var target = messages.FirstOrDefault(x => x.Id == id);
+
+            if (target != null)
+            {
+                target.Message = newText;
+                target.EditedAt = editedAt;
+            }
+
+            InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<int>("MessageDeleted", id =>
+        {
+            var target = messages.FirstOrDefault(x => x.Id == id);
+
+            if (target != null)
+            {
+                target.IsDeleted = true;
+                target.Message = "삭제된 메시지입니다.";
+                target.FileUrl = null;
+                target.FileName = null;
+                target.MessageType = "text";
+            }
+
+            InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<Dictionary<int, int>>("UpdateReadCounts", counts =>
+        {
+            readCounts = counts;
+            InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<List<ChatMessage>>("SearchResults", resultMessages =>
+        {
+            searchResults = resultMessages.Select(ConvertToView).ToList();
+            InvokeAsync(StateHasChanged);
+        });
+
+        await hubConnection.StartAsync();
+        await hubConnection.SendAsync("GetRoomList");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var savedName = await JS.InvokeAsync<string>("localStorage.getItem", "chatUserName");
+
+            if (!string.IsNullOrWhiteSpace(savedName))
+            {
+                userName = savedName;
+                isNameFixed = true;
+
+                if (hubConnection is not null)
+                {
+                    await hubConnection.SendAsync("GetUserProfile", userName);
+                }
+            }
+
+            var savedDarkMode = await JS.InvokeAsync<string>("localStorage.getItem", "chatDarkMode");
+
+            if (savedDarkMode == "true")
+            {
+                isDarkMode = true;
+            }
+
+            await InvokeAsync(StateHasChanged);
+        }
+
+        if (shouldScroll)
+        {
+            shouldScroll = false;
+            await JS.InvokeVoidAsync("scrollChatToBottom");
+        }
+    }
+
+    private async Task SelectRoom(string room)
+    {
+        if (roomName == room && isJoined)
+            return;
+
+        errorMessage = "";
+
+        if (isJoined && hubConnection is not null)
+        {
+            await hubConnection.SendAsync("LeaveRoom", roomName, userName);
+            messages.Clear();
+            users.Clear();
+            searchResults.Clear();
+            isJoined = false;
+        }
+
+        roomName = room;
+
+        if (hubConnection is not null)
+        {
+            await hubConnection.SendAsync("GetRoomUsers", roomName);
+        }
+
+        var savedPassword = await JS.InvokeAsync<string>("localStorage.getItem", $"roomPassword_{room}");
+
+        if (!string.IsNullOrWhiteSpace(savedPassword))
+        {
+            roomPassword = savedPassword;
+            await JoinRoom();
+        }
+        else
+        {
+            roomPassword = "";
+            errorMessage = "이 방의 비밀번호를 입력하세요.";
+        }
+    }
+
+    private async Task JoinRoom()
+    {
+        if (hubConnection is null)
+            return;
+
+        errorMessage = "";
+
+        if (string.IsNullOrWhiteSpace(roomName))
+        {
+            errorMessage = "방 이름을 입력하세요.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(userName))
+        {
+            errorMessage = "닉네임을 입력하세요.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(roomPassword))
+        {
+            errorMessage = "방 비밀번호를 입력하세요.";
+            return;
+        }
+
+        await hubConnection.SendAsync("JoinRoom", roomName, userName, roomPassword);
+    }
+
+    private async Task Send()
+    {
+        if (hubConnection is null || !isJoined || hubConnection.State != HubConnectionState.Connected)
+            return;
+
+        if (string.IsNullOrWhiteSpace(message))
+            return;
+
+        if (editingTarget != null)
+        {
+            await hubConnection.SendAsync("EditMessage", editingTarget.Id, roomName, userName, message);
+            editingTarget = null;
+            message = "";
+            return;
+        }
+
+        await hubConnection.SendAsync("SendMessage", roomName, userName, message, replyTarget?.Id);
+
+        message = "";
+        replyTarget = null;
+        showEmoji = false;
+    }
+
+    private async Task UploadFile(InputFileChangeEventArgs e)
+    {
+        if (!isJoined || hubConnection is null)
+            return;
+
+        var file = e.File;
+
+        if (file.Size > 10 * 1024 * 1024)
+        {
+            errorMessage = "파일은 10MB 이하만 업로드 가능합니다.";
+            return;
+        }
+
+        Directory.CreateDirectory(Path.Combine("wwwroot", "uploads"));
+
+        var ext = Path.GetExtension(file.Name).ToLower();
+        var newFileName = $"{Guid.NewGuid()}{ext}";
+        var uploadPath = Path.Combine("wwwroot", "uploads", newFileName);
+
+        await using var stream = file.OpenReadStream(10 * 1024 * 1024);
+        await using var fileStream = File.Create(uploadPath);
+        await stream.CopyToAsync(fileStream);
+
+        var fileUrl = $"/uploads/{newFileName}";
+        var imageExts = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+        var messageType = imageExts.Contains(ext) ? "image" : "file";
+
+        await hubConnection.SendAsync("SendFileMessage", roomName, userName, file.Name, fileUrl, messageType, replyTarget?.Id);
+
+        replyTarget = null;
+    }
+
+    private async Task UploadProfileImage(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+
+        if (file.Size > 3 * 1024 * 1024)
+        {
+            errorMessage = "프로필 이미지는 3MB 이하만 가능합니다.";
+            return;
+        }
+
+        var ext = Path.GetExtension(file.Name).ToLower();
+        var imageExts = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+
+        if (!imageExts.Contains(ext))
+        {
+            errorMessage = "이미지 파일만 업로드 가능합니다.";
+            return;
+        }
+
+        Directory.CreateDirectory(Path.Combine("wwwroot", "profiles"));
+
+        var newFileName = $"{Guid.NewGuid()}{ext}";
+        var uploadPath = Path.Combine("wwwroot", "profiles", newFileName);
+
+        await using var stream = file.OpenReadStream(3 * 1024 * 1024);
+        await using var fileStream = File.Create(uploadPath);
+        await stream.CopyToAsync(fileStream);
+
+        profileImageUrl = $"/profiles/{newFileName}";
+        errorMessage = "";
+        showSidebarMenu = false;
+        showHeaderMenu = false;
+
+        if (hubConnection is not null && !string.IsNullOrWhiteSpace(userName))
+        {
+            await hubConnection.SendAsync("SaveUserProfile", userName, profileImageUrl);
+        }
+    }
+
+    private async Task LoadMoreMessages()
+    {
+        if (hubConnection is null || !isJoined || isLoadingMore || !hasMoreMessages)
+            return;
+
+        var oldestId = messages.Where(x => !x.IsSystem).Select(x => x.Id).DefaultIfEmpty(0).Min();
+
+        if (oldestId <= 0)
+            return;
+
+        isLoadingMore = true;
+        await hubConnection.SendAsync("LoadMoreMessages", roomName, oldestId);
+    }
+
+    private async Task HandleScroll()
+    {
+        var top = await JS.InvokeAsync<int>("getChatScrollTop");
+
+        if (top <= 30)
+        {
+            await LoadMoreMessages();
+        }
+    }
+
+    private async Task SearchMessages()
+    {
+        if (hubConnection is null || !isJoined)
+            return;
+
+        await hubConnection.SendAsync("SearchMessages", roomName, searchKeyword);
+    }
+
+    private void ClearSearch()
+    {
+        searchKeyword = "";
+        searchResults.Clear();
+    }
+
+    private async Task JumpToSearchResult(int messageId)
+    {
+        await JS.InvokeVoidAsync("scrollToMessage", $"msg-{messageId}");
+    }
+
+    private async Task LeaveRoom()
+    {
+        if (hubConnection is null)
+            return;
+
+        showSidebarMenu = false;
+        showHeaderMenu = false;
+
+        await hubConnection.SendAsync("LeaveRoom", roomName, userName);
+
+        isJoined = false;
+        messages.Clear();
+        users.Clear();
+        searchResults.Clear();
+        roomPassword = "";
+
+        await hubConnection.SendAsync("GetRoomList");
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Send();
+        }
+    }
+
+    private void ReplyMessage(ChatMessageView msg)
+    {
+        replyTarget = msg;
+        editingTarget = null;
+    }
+
+    private void CancelReply()
+    {
+        replyTarget = null;
+    }
+
+    private void StartEdit(ChatMessageView msg)
+    {
+        editingTarget = msg;
+        replyTarget = null;
+        message = msg.Message;
+    }
+
+    private async Task DeleteMessage(ChatMessageView msg)
+    {
+        if (hubConnection is null)
+            return;
+
+        await hubConnection.SendAsync("DeleteMessage", msg.Id, roomName, userName);
+    }
+
+    private void ToggleEmoji()
+    {
+        showEmoji = !showEmoji;
+    }
+
+    private void AddEmoji(string emoji)
+    {
+        message += emoji;
+    }
+
+    private int GetReadCount(int messageId)
+    {
+        if (readCounts.ContainsKey(messageId))
+            return readCounts[messageId];
+
+        return 0;
+    }
+
+    private void ToggleSidebarMenu()
+    {
+        showSidebarMenu = !showSidebarMenu;
+        showHeaderMenu = false;
+    }
+
+    private void ToggleHeaderMenu()
+    {
+        showHeaderMenu = !showHeaderMenu;
+        showSidebarMenu = false;
+    }
+
+    private async Task ToggleDarkMode()
+    {
+        isDarkMode = !isDarkMode;
+        showSidebarMenu = false;
+        showHeaderMenu = false;
+
+        await JS.InvokeVoidAsync(
+            "localStorage.setItem",
+            "chatDarkMode",
+            isDarkMode ? "true" : "false"
+        );
+    }
+
+    private string GetInitial(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return "?";
+
+        return name.Substring(0, 1).ToUpper();
+    }
+
+    private string? GetUserProfileImage(string name)
+    {
+        if (profileCache.ContainsKey(name))
+            return profileCache[name];
+
+        var user = users.FirstOrDefault(x => x.UserName == name);
+
+        if (user != null)
+            return user.ProfileImageUrl;
+
+        return null;
+    }
+
+    private ChatMessageView ConvertToView(ChatMessage x)
+    {
+        return new ChatMessageView
+        {
+            Id = x.Id,
+            UserName = x.UserName,
+            Message = x.Message,
+            FileUrl = x.FileUrl,
+            FileName = x.FileName,
+            MessageType = x.MessageType,
+            ReplyToMessageId = x.ReplyToMessageId,
+            IsDeleted = x.IsDeleted,
+            EditedAt = x.EditedAt,
+            CreatedAt = x.CreatedAt,
+            IsSystem = false
+        };
+    }
+
+    [JSInvokable]
+    public async Task SetUserAway()
+    {
+        if (hubConnection is not null && isJoined)
+            await hubConnection.SendAsync("SetAway", roomName, userName);
+    }
+
+    [JSInvokable]
+    public async Task SetUserOnline()
+    {
+        if (hubConnection is not null && isJoined)
+            await hubConnection.SendAsync("SetOnline", roomName, userName);
+    }
+
+    private class ChatMessageView
+    {
+        public int Id { get; set; }
+        public string UserName { get; set; } = "";
+        public string Message { get; set; } = "";
+        public string? FileUrl { get; set; }
+        public string? FileName { get; set; }
+        public string MessageType { get; set; } = "text";
+        public int? ReplyToMessageId { get; set; }
+        public bool IsDeleted { get; set; }
+        public DateTime? EditedAt { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public bool IsSystem { get; set; }
+    }
+}
