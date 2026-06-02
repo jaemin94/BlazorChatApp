@@ -142,16 +142,8 @@ h1:focus {
     border-radius: 999px;
 }
 
-.sidebar-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 18px;
-}
-
 .chat-sidebar h3 {
-    margin: 0;
+    margin: 0 0 18px;
     font-size: 29px;
     font-weight: 900;
     letter-spacing: -0.5px;
@@ -167,100 +159,6 @@ h1:focus {
     border: none;
     border-top: 1px solid rgba(255,255,255,0.13);
     margin: 24px 0;
-}
-
-.sidebar-fixed-user {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 12px;
-    padding: 10px;
-    border-radius: 16px;
-    background: rgba(255,255,255,0.08);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
-}
-
-.sidebar-fixed-user strong {
-    display: block;
-    color: #ffd84d;
-    font-size: 16px;
-    line-height: 1.2;
-}
-
-.sidebar-fixed-user small {
-    display: block;
-    margin-top: 3px;
-    color: #cbd5e1;
-    font-size: 12px;
-}
-
-.sidebar-menu-wrap {
-    position: relative;
-    flex-shrink: 0;
-}
-
-.sidebar-menu-btn {
-    width: 38px !important;
-    height: 38px !important;
-    padding: 0 !important;
-    border: none;
-    border-radius: 50% !important;
-    background: rgba(255,255,255,0.12) !important;
-    color: white !important;
-    font-size: 25px;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.sidebar-menu-btn:hover {
-    transform: translateY(-1px) !important;
-    box-shadow: none !important;
-    background: rgba(255,255,255,0.2) !important;
-}
-
-.sidebar-dropdown {
-    position: absolute;
-    top: 45px;
-    right: 0;
-    width: 175px;
-    background: #1f2937;
-    border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 16px;
-    overflow: hidden;
-    z-index: 200;
-    box-shadow: 0 18px 40px rgba(0,0,0,0.42);
-}
-
-.sidebar-dropdown button,
-.sidebar-dropdown label {
-    display: block;
-    width: 100%;
-    padding: 14px 15px;
-    border: none;
-    border-radius: 0;
-    background: transparent !important;
-    color: white !important;
-    text-align: left;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 800;
-    box-sizing: border-box;
-}
-
-.sidebar-dropdown button:hover,
-.sidebar-dropdown label:hover {
-    transform: none !important;
-    box-shadow: none !important;
-    background: rgba(255,255,255,0.1) !important;
-}
-
-.sidebar-dropdown input[type="file"] {
-    display: none;
-}
-
-.sidebar-dropdown .danger {
-    color: #ff6b6b !important;
-    border-top: 1px solid rgba(255,255,255,0.1);
 }
 
 .chat-sidebar input {
@@ -304,7 +202,9 @@ h1:focus {
 }
 
 .dark-toggle {
-    display: none;
+    margin-bottom: 14px;
+    background: rgba(255,255,255,0.14) !important;
+    color: white !important;
 }
 
 .leave-btn {
@@ -446,15 +346,11 @@ h1:focus {
     border-bottom: 1px solid rgba(226,232,240,0.9);
     box-sizing: border-box;
     backdrop-filter: blur(12px);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
 }
 
 .chat-header h3 {
     margin: 0;
-    font-size: 30px;
+    font-size: 28px;
     font-weight: 900;
     color: #0f172a;
     letter-spacing: -0.5px;
@@ -780,8 +676,6 @@ h1:focus {
     .chat-header {
         height: auto;
         padding: 16px 18px;
-        flex-direction: column;
-        align-items: stretch;
     }
 
     .chat-header h3 {
@@ -823,10 +717,6 @@ h1:focus {
     .chat-image {
         max-width: 210px;
         max-height: 210px;
-    }
-
-    .sidebar-dropdown {
-        right: 0;
     }
 }
 
@@ -1081,6 +971,13 @@ h1:focus {
     box-shadow: none;
 }
 
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
 .chat-search {
     display: flex;
     gap: 8px;
@@ -1174,11 +1071,11 @@ h1:focus {
     opacity: 0.75;
 }
 
-/* PROFILE */
-
-.profile-box,
-.joined-profile {
-    display: none;
+.profile-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
 }
 
 .profile-preview,
@@ -1204,7 +1101,29 @@ h1:focus {
 }
 
 .profile-upload-btn {
+    flex: 1;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.12);
+    color: white;
+    padding: 11px 12px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.profile-upload-btn input {
     display: none;
+}
+
+.joined-profile {
+    margin-top: 12px;
+}
+
+.user-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .user-status .mini-profile {
@@ -1231,6 +1150,12 @@ h1:focus {
 }
 
 @media (max-width: 768px) {
+    .chat-header {
+        flex-direction: column;
+        align-items: stretch;
+        height: auto;
+    }
+
     .chat-search input {
         width: 100%;
     }
@@ -1248,293 +1173,158 @@ h1:focus {
     }
 }
 
-.sidebar-top {
-    display: block;
-    position: relative;
-    margin-bottom: 14px;
-}
 
-.sidebar-top h3 {
-    margin-bottom: 14px;
-}
+/* ===== SERVICE STEP 5~8 ADDITIONS ===== */
+.sub-btn { margin-top: 8px; background: rgba(255,255,255,0.12) !important; color: white !important; }
+.unread-badge { display: inline-flex; justify-content: center; align-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 999px; background: #ef4444; color: white; font-size: 11px; }
+.room-setting-panel, .admin-panel, .chat-search-bar { position: relative; z-index: 20; padding: 14px 18px; background: rgba(15,23,42,0.92); border-bottom: 1px solid rgba(255,255,255,0.08); color: white; }
+.room-setting-panel strong, .admin-panel strong { display:block; font-size:18px; margin-bottom:5px; }
+.room-setting-panel p { margin:0 0 12px; color:#94a3b8; font-size:13px; }
+.room-setting-row { display:flex; gap:8px; margin-bottom:8px; }
+.room-setting-row input, .room-setting-row select, .chat-search-bar input { flex:1; min-width:0; padding:11px 13px; border:1px solid rgba(255,255,255,0.08); border-radius:12px; outline:none; background:rgba(255,255,255,0.10); color:white; }
+.room-setting-row select option { color:#111827; }
+.room-setting-row button, .danger-small, .plain-small, .chat-search-bar button, .admin-card button, .panel-head button { border:none; border-radius:12px; padding:10px 13px; cursor:pointer; font-weight:800; background:#f59e0b; color:#111827; }
+.danger-small { background:#ef4444; color:white; margin-right:8px; }
+.plain-small, .panel-head button { background:rgba(255,255,255,0.12); color:white; }
+.send-error { display:flex; align-items:center; gap:8px; padding:10px 18px; background:rgba(239,68,68,0.14); color:#fecaca; border-top:1px solid rgba(239,68,68,0.25); }
+.send-error button { border:none; border-radius:999px; padding:6px 10px; background:#ef4444; color:white; cursor:pointer; }
+.admin-panel { max-height:360px; overflow-y:auto; }
+.panel-head { display:flex; justify-content:space-between; align-items:center; }
+.admin-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+.admin-stats span { padding:12px; border-radius:14px; background:rgba(255,255,255,0.08); font-weight:900; text-align:center; }
+.admin-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.admin-card { padding:12px; margin-bottom:8px; border-radius:14px; background:rgba(255,255,255,0.08); }
+.admin-card p { margin:5px 0; color:#cbd5e1; }
+.admin-card small { display:block; color:#94a3b8; margin-bottom:8px; }
+.user-admin-card { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; }
+.header-dropdown, .sidebar-dropdown { z-index:99999 !important; }
+.chat-main, .chat-header { overflow:visible !important; }
+.chat-box { z-index:1; }
+@media (max-width:768px) { .admin-grid, .admin-stats { grid-template-columns:1fr; } .room-setting-row { flex-direction:column; } }
+/* =========================
+   PROFILE CARD REDESIGN
+========================= */
 
 .sidebar-profile-card {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin: 14px 0;
-    padding: 14px 48px 14px 14px;
-    border-radius: 18px;
-    background: rgba(255,255,255,0.10);
-    border: 1px solid rgba(255,255,255,0.10);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+    gap: 14px;
+
+    margin-bottom: 18px;
+    padding: 16px 70px 16px 16px;
+
+    border-radius: 22px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,255,255,0.10),
+            rgba(255,255,255,0.05)
+        );
+
+    border: 1px solid rgba(255,255,255,0.08);
+
+    backdrop-filter: blur(12px);
+}
+
+.sidebar-profile-text {
+    display: flex;
+    flex-direction: column;
 }
 
 .sidebar-profile-text strong {
-    display: block;
     color: #fde047;
-    font-size: 17px;
+    font-size: 22px;
     font-weight: 900;
 }
 
 .sidebar-profile-text small {
-    display: block;
-    margin-top: 5px;
     color: #cbd5e1;
-    font-size: 13px;
+    margin-top: 4px;
 }
 
-.profile-dot-btn {
+/* 기존 노란 버튼 스타일 제거 */
+
+.sidebar-profile-card .profile-dot-btn {
     position: absolute;
-    right: 10px;
+
+    right: 14px;
     top: 50%;
-    transform: translateY(-50%) !important;
-    width: 34px !important;
-    height: 34px !important;
+
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+
     padding: 0 !important;
-    border-radius: 50% !important;
+    margin: 0 !important;
+
+    transform: translateY(-50%);
+
+    border: none;
+    border-radius: 50%;
+
     background: rgba(255,255,255,0.12) !important;
     color: white !important;
+
     font-size: 22px;
-    line-height: 1;
-}
-
-.profile-dot-btn:hover {
-    transform: translateY(-50%) !important;
-    box-shadow: none !important;
-    background: rgba(255,255,255,0.22) !important;
-}
-
-.profile-dropdown {
-    position: absolute;
-    top: 112px;
-    right: 10px;
-    width: 160px;
-    z-index: 999;
-}
-
-.dark-toggle {
-    display: none !important;
-}
-
-.leave-btn {
-    display: none !important;
-}
-
-/* RIGHT CHAT AREA LIKE SCREENSHOT */
-
-.chat-main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    background:
-        radial-gradient(circle at top left, rgba(59,130,246,0.13), transparent 30%),
-        radial-gradient(circle at bottom right, rgba(168,85,247,0.08), transparent 32%),
-        linear-gradient(135deg, #0b1220, #111827);
-    position: relative;
-    overflow: hidden;
-}
-
-.chat-header {
-    height: 74px;
-    padding: 0 22px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    background: transparent !important;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.chat-header-left h3 {
-    margin: 0;
-    color: white;
-    font-size: 30px;
     font-weight: 900;
-    line-height: 1;
+
+    box-shadow: none !important;
 }
 
-.chat-header-left span {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    margin-top: 8px;
-    color: #94a3b8;
-    font-size: 13px;
+.sidebar-profile-card .profile-dot-btn:hover {
+    background: rgba(255,255,255,0.22) !important;
+
+    transform: translateY(-50%);
 }
 
-.chat-header-left span::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #22c55e;
-    display: inline-block;
-}
+/* 메뉴 */
 
-.chat-header-right {
-    position: relative;
-}
-
-.header-menu-btn {
-    width: 34px;
-    height: 34px;
-    border: none;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.06);
-    color: white;
-    font-size: 22px;
-    cursor: pointer;
-}
-
-.header-menu-btn:hover {
-    background: rgba(255,255,255,0.14);
-}
-
-.header-dropdown {
+.sidebar-dropdown {
     position: absolute;
-    top: 42px;
-    right: 0;
-    width: 160px;
-    border-radius: 14px;
-    background: rgba(31,41,55,0.97);
+
+    right: 10px;
+    top: 72px;
+
+    width: 220px;
+
+    border-radius: 18px;
+
+    background: rgba(15,23,42,0.98);
+
     border: 1px solid rgba(255,255,255,0.08);
+
     overflow: hidden;
-    box-shadow: 0 18px 40px rgba(0,0,0,0.42);
-    z-index: 999;
+
+    z-index: 99999;
 }
 
-.header-dropdown button,
-.header-dropdown label {
+.sidebar-dropdown button,
+.sidebar-dropdown label {
     display: block;
-    width: 100%;
-    padding: 14px 16px;
-    border: none;
-    background: transparent;
-    color: white;
-    text-align: left;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 700;
-    box-sizing: border-box;
-}
 
-.header-dropdown button:hover,
-.header-dropdown label:hover {
-    background: rgba(255,255,255,0.08);
-}
+    width: 100% !important;
 
-.header-dropdown .danger {
-    color: #f87171;
-    border-top: 1px solid rgba(255,255,255,0.08);
-}
+    padding: 14px 18px !important;
 
-.header-dropdown input[type="file"] {
-    display: none;
-}
-
-.chat-box {
-    flex: 1;
-    padding: 26px;
-    overflow-y: auto;
     background: transparent !important;
-}
-
-.chat-box::before {
-    display: none;
-}
-
-.chat-input {
-    padding: 16px 18px;
-    border-top: 1px solid rgba(255,255,255,0.06);
-    background: rgba(15,23,42,0.72) !important;
-    backdrop-filter: blur(14px);
-}
-
-.chat-input input[type="text"],
-.chat-input > input:not([type]) {
-    background: rgba(255,255,255,0.10);
-    color: white;
-}
-
-.chat-input input::placeholder {
-    color: #94a3b8;
-}
-
-.other .bubble {
-    background: rgba(51,65,85,0.72) !important;
     color: white !important;
-    border: 1px solid rgba(255,255,255,0.06) !important;
+
+    border: none !important;
+
+    text-align: left;
+
+    font-weight: 700;
+
+    cursor: pointer;
 }
 
-.mine .bubble {
-    background: linear-gradient(135deg, #facc15, #f59e0b) !important;
-    color: #111827 !important;
+.sidebar-dropdown button:hover,
+.sidebar-dropdown label:hover {
+    background: rgba(255,255,255,0.08) !important;
 }
 
-.system-message {
-    background: rgba(255,255,255,0.06);
-    color: #cbd5e1;
-}
-
-.chat-search {
-    display: none !important;
-}
-
-.leave-btn {
-    display: none !important;
-}
-
-.room-info {
-    display: none !important;
-}
-
-.fixed-name {
-    display: none !important;
-}
-
-/* 드롭다운 안가려지게 수정 */
-
-.chat-main {
-    position: relative;
-    overflow: visible !important;
-}
-
-.chat-header {
-    position: relative;
-    z-index: 500;
-    overflow: visible !important;
-}
-
-.chat-header-right {
-    position: relative;
-    z-index: 9999;
-}
-
-.header-dropdown {
-    position: absolute;
-    top: 44px;
-    right: 0;
-
-    z-index: 99999 !important;
-
-    overflow: visible;
-
-    transform: translateZ(0);
-}
-
-/* 채팅영역보다 위로 */
-
-.chat-box {
-    position: relative;
-    z-index: 1;
-}
-
-/* 메시지보다 위 */
-
-.message,
-.bubble,
-.mine,
-.other {
-    z-index: 1 !important;
+.sidebar-dropdown .danger {
+    color: #ef4444 !important;
 }

@@ -1,3 +1,10 @@
+C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\BlazorChatApp.csproj.AssemblyReference.cache
+C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\BlazorChatApp.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\BlazorChatApp.AssemblyInfoInputs.cache
+C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\BlazorChatApp.AssemblyInfo.cs
+C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\BlazorChatApp.csproj.CoreCompileInputs.cache
+C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\BlazorChatApp.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\BlazorChatApp.sourcelink.json
 C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\bin\Debug\net8.0\appsettings.Development.json
 C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\bin\Debug\net8.0\appsettings.json
 C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\bin\Debug\net8.0\BlazorChatApp.staticwebassets.runtime.json
@@ -111,12 +118,6 @@ C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\bin\Debug\net8.0\runtimes\
 C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\bin\Debug\net8.0\runtimes\win-arm64\native\e_sqlite3.dll
 C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\bin\Debug\net8.0\runtimes\win-x64\native\e_sqlite3.dll
 C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\bin\Debug\net8.0\runtimes\win-x86\native\e_sqlite3.dll
-C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\BlazorChatApp.csproj.AssemblyReference.cache
-C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\BlazorChatApp.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\BlazorChatApp.AssemblyInfoInputs.cache
-C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\BlazorChatApp.AssemblyInfo.cs
-C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\BlazorChatApp.csproj.CoreCompileInputs.cache
-C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\BlazorChatApp.MvcApplicationPartsAssemblyInfo.cache
 C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\staticwebassets.build.json
 C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\staticwebassets.development.json
 C:\Users\LEEJAEMIN\Desktop\개발관련\BlazorChatApp\obj\Debug\net8.0\staticwebassets\msbuild.BlazorChatApp.Microsoft.AspNetCore.StaticWebAssets.props

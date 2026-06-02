@@ -1,6 +1,6 @@
 {
   "Version": 1,
-  "Hash": "IEjJ4JkH2jiWb7Gjh7kU4z1h9jBU995UvKqOJyZPsTI=",
+  "Hash": "P8NUU1GWqtX1MFD82UegasmwryYFEPIzIwkhXKuoC/s=",
   "Source": "BlazorChatApp",
   "BasePath": "_content/BlazorChatApp",
   "Mode": "Default",
@@ -148,6 +148,25 @@
       "CopyToOutputDirectory": "Never",
       "CopyToPublishDirectory": "PreserveNewest",
       "OriginalItemSpec": "wwwroot\\favicon.png"
+    },
+    {
+      "Identity": "C:\\Users\\LEEJAEMIN\\Desktop\\개발관련\\BlazorChatApp\\wwwroot\\js\\chat.js",
+      "SourceId": "BlazorChatApp",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\LEEJAEMIN\\Desktop\\개발관련\\BlazorChatApp\\wwwroot\\",
+      "BasePath": "_content/BlazorChatApp",
+      "RelativePath": "js/chat.js",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "PreferTarget",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\js\\chat.js"
     },
     {
       "Identity": "C:\\Users\\LEEJAEMIN\\Desktop\\개발관련\\BlazorChatApp\\wwwroot\\profiles\\50688f1d-f845-4f66-8584-3aec9db1f461.jpg",

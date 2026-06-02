@@ -25,6 +25,10 @@
       "PackagePath": "staticwebassets\\favicon.png"
     },
     {
+      "Id": "C:\\Users\\LEEJAEMIN\\Desktop\\개발관련\\BlazorChatApp\\wwwroot\\js\\chat.js",
+      "PackagePath": "staticwebassets\\js\\chat.js"
+    },
+    {
       "Id": "C:\\Users\\LEEJAEMIN\\Desktop\\개발관련\\BlazorChatApp\\wwwroot\\profiles\\50688f1d-f845-4f66-8584-3aec9db1f461.jpg",
       "PackagePath": "staticwebassets\\profiles\\50688f1d-f845-4f66-8584-3aec9db1f461.jpg"
     },
